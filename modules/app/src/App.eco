@@ -383,6 +383,44 @@ public class App
     }
 
     /**
+     * Offers `$text` as MCP prompt `$name`, which the person using the client picks by its title
+     * and the client hands the model as a user message.
+     *
+     * ```echo
+     * $app->prompt('review_post', title: 'Review a post', text: std::embed::text('../prompts/review.md'));
+     * ```
+     */
+    public function prompt(
+        const string& $name,
+        title: const string& $title = '',
+        description: const string& $description = '',
+        text: const string& $text
+    ) : void
+    {
+        nexus::mcp::Prompts::offer($this->services, name: $name, title: $title, description: $description, text: $text);
+    }
+
+    /**
+     * Offers `$text` as MCP resource `$uri` (`blog://guides/style`), listed as `$name`, which a
+     * client lists and reads.
+     *
+     * ```echo
+     * $app->resource('blog://guides/style', name: 'style', mimeType: 'text/markdown', text: std::embed::text('../guides/style.md'));
+     * ```
+     */
+    public function resource(
+        const string& $uri,
+        name: const string& $name,
+        title: const string& $title = '',
+        description: const string& $description = '',
+        mimeType: const string& $mimeType = 'text/plain',
+        text: const string& $text
+    ) : void
+    {
+        nexus::mcp::Resources::offer($this->services, $uri, name: $name, title: $title, description: $description, mimeType: $mimeType, text: $text);
+    }
+
+    /**
      * Binds `nexus::work::AsyncQueue<L>` with as many worker threads in this process as
      * `NEXUS_WORK_THREADS` says. `->log()` says where its runs log.
      */

@@ -24,7 +24,7 @@ public struct EndpointDispatch
      */
     public static function about() : string
     {
-        return str::join(['The MCP endpoint: one JSON-RPC message per POST, one JSON answer. It speaks `initialize`, `ping`, `tools/list` and `tools/call`; a notification gets a bare 202.', '', 'Every message needs a signed in caller, read by nexus-auth\'s guards: the app\'s own tokens, or a token an OAuth client was given for the `mcp` resource, which opens nothing else. Without one the answer is a 401 whose `WWW-Authenticate` names the resource\'s metadata (`nexus::auth::Resources::challenge`), which is how a client finds where to sign in.'], "\n");
+        return str::join(['The MCP endpoint: one JSON-RPC message per POST, one JSON answer. It speaks `initialize`, `ping`, `tools/list` and `tools/call`, and once the app offers any, `prompts/list` and `prompts/get`, `resources/list`, `resources/templates/list` and `resources/read`; a notification gets a bare 202.', '', 'Every message needs a signed in caller, read by nexus-auth\'s guards: the app\'s own tokens, or a token an OAuth client was given for the `mcp` resource, which opens nothing else. Without one the answer is a 401 whose `WWW-Authenticate` names the resource\'s metadata (`nexus::auth::Resources::challenge`), which is how a client finds where to sign in.'], "\n");
     }
 
     /**
@@ -116,10 +116,15 @@ public function generated(nexus::Generated $g) : void
     });
     $g->name<nexus::mcp::Answer>('nexus::mcp::Answer');
     $g->name<nexus::mcp::Call>('nexus::mcp::Call');
+    $g->name<nexus::mcp::Content>('nexus::mcp::Content');
     $g->name<nexus::mcp::Extension>('nexus::mcp::Extension');
     $g->name<nexus::mcp::McpConfig>('nexus::mcp::McpConfig');
     $g->name<nexus::mcp::Offer>('nexus::mcp::Offer');
     $g->name<nexus::mcp::Offers>('nexus::mcp::Offers');
+    $g->name<nexus::mcp::PromptSpec>('nexus::mcp::PromptSpec');
+    $g->name<nexus::mcp::Prompts>('nexus::mcp::Prompts');
+    $g->name<nexus::mcp::ResourceSpec>('nexus::mcp::ResourceSpec');
+    $g->name<nexus::mcp::Resources>('nexus::mcp::Resources');
     $g->name<nexus::mcp::Schema>('nexus::mcp::Schema');
     $g->name<nexus::mcp::ToolSpec>('nexus::mcp::ToolSpec');
     $g->name<nexus::mcp::ToolTable>('nexus::mcp::ToolTable');

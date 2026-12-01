@@ -35,33 +35,35 @@ public struct Answer
 
     /**
      * A tool's response as a `tools/call` result: its body as text content, a JSON object body as
-     * structured content too, and any status from 400 on as an error the model reads.
+     * structured content too, and any status from 400 on as an error the model reads. A `Content`
+     * response is the result already; an `image/*` response is one image.
      */
     public static function tool(const nexus::Response& $res) : json::Value
     {
         bool $failed = $res->status >= 400;
-        string $text = $res->body;
-        if ($text->empty()) {
-            $text = 'done';
-        }
-        json::Value $o = json::object();
-        if (!$failed) {
-            json::Value? $doc = Answer::parsed($res->body);
-            if ($doc != null) {
-                json::Value $d = guard $doc;
-                if ($d->isObject()) {
-                    $o['structuredContent'] = $d;
-                }
+        string $type = nexus::Download::mediaType($res->headers->get('Content-Type') ?? '');
+        if (!$failed && $type == Content::TYPE) {
+            json::Value $given = Answer::parsed($res->body) ?? json::nil();
+            if ($given->isObject()) {
+                return $given;
             }
         }
-        json::Value $item = json::object();
-        $item['type'] = json::str('text');
-        $item['text'] = json::str($text);
-        json::Value $content = json::arr();
-        $content[] = mv $item;
-        $o['content'] = mv $content;
-        $o['isError'] = json::bool($failed);
-        return $o;
+        if (!$failed && $type->starts('image/')) {
+            return Content()->image($res->body, $type)->result();
+        }
+        $c = Content();
+        if (!$res->body->empty()) {
+            $c->text($res->body);
+        }
+        if ($failed) {
+            $c->failed();
+        } else {
+            json::Value $doc = Answer::parsed($res->body) ?? json::nil();
+            if ($doc->isObject()) {
+                $c->structured = $doc;
+            }
+        }
+        return $c->result();
     }
 
     internal static function parsed(const string& $text) : json::Value?

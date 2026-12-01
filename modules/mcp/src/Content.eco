@@ -1,0 +1,111 @@
+namespace nexus::mcp;
+
+/**
+ * A tool result with more than one text: text, a JSON document, an image, in the order they were
+ * added. A tool answers with `->response()`, which nexus-mcp passes on as the `tools/call` result
+ * as it is.
+ *
+ * ```echo
+ * return .ok(nexus::mcp::Content()->image($png, 'image/png')->json($report)->response());
+ * ```
+ *
+ * A plain response still works for one text or one JSON document; an `image/*` response is one
+ * image.
+ */
+public struct Content
+{
+    /**
+     * The content type of the response `response()` builds, which tells nexus-mcp the body is a
+     * `tools/call` result already.
+     */
+    public const string TYPE = 'application/vnd.nexus.mcp-content+json';
+
+    internal json::Value $items = json::arr();
+    internal json::Value? $structured = null;
+    internal bool $error = false;
+
+    /**
+     * Adds `$text` as a text item.
+     */
+    public function text(const string& $text) : Content&
+    {
+        $this->items[] = Content::textItem($text);
+        return $this;
+    }
+
+    /**
+     * Adds `$doc` as a text item of its JSON; an object is the structured content too, the last one
+     * when there are several.
+     */
+    public function json(const json::Value& $doc) : Content&
+    {
+        if ($doc->isObject()) {
+            $this->structured = $doc;
+        }
+        string $text = json::dump($doc);
+        return $this->text($text);
+    }
+
+    /**
+     * Adds image `$bytes` of type `$mime` (`image/png`), sent base64 encoded.
+     */
+    public function image(const string& $bytes, const string& $mime) : Content&
+    {
+        json::Value $item = json::object();
+        $item['type'] = json::str('image');
+        $item['data'] = json::str(crypto::base64($bytes));
+        $item['mimeType'] = json::str($mime);
+        $this->items[] = mv $item;
+        return $this;
+    }
+
+    /**
+     * Marks the result an error the model reads and can correct.
+     */
+    public function failed() : Content&
+    {
+        $this->error = true;
+        return $this;
+    }
+
+    /**
+     * The result as a response for the tool to answer with.
+     */
+    public const function response() : nexus::Response
+    {
+        return nexus::Response(200, json::dump($this->result()), type: Content::TYPE);
+    }
+
+    /**
+     * The `tools/call` result: the items, `done` as text when there are none, the structured
+     * content and whether it failed.
+     */
+    public const function result() : json::Value
+    {
+        json::Value $o = json::object();
+        if ($this->items->count() == 0) {
+            json::Value $done = json::arr();
+            $done[] = Content::textItem('done');
+            $o['content'] = mv $done;
+        } else {
+            $o['content'] = $this->items;
+        }
+        if ($this->structured != null && !$this->error) {
+            json::Value $s = guard $this->structured;
+            $o['structuredContent'] = $s;
+        }
+        $o['isError'] = json::bool($this->error);
+        return $o;
+    }
+
+    /**
+     * A text content item, as tool results and prompt messages carry it.
+     */
+    internal static function textItem(const string& $text) : json::Value
+    {
+        json::Value $item = json::object();
+        $item['type'] = json::str('text');
+        $item['text'] = json::str($text);
+        return $item;
+    }
+}

@@ -1,0 +1,93 @@
+namespace nexus::mcp;
+
+/**
+ * Every resource the app offers, by URI, in the order they were added. Built at boot, read by every
+ * call.
+ */
+#[atomic]
+public class Resources
+{
+    internal ordered_map<string, ResourceSpec> $byUri = ordered_map<string, ResourceSpec>();
+
+    /**
+     * Adds `$r`; a second resource of the same URI replaces the first.
+     */
+    public function add(ResourceSpec $r) : void
+    {
+        string $uri = $r->uri;
+        $this->byUri[$uri] = mv $r;
+    }
+
+    /**
+     * Offers `$text` as resource `$uri`, a URI with a scheme (`blog://guides/style`), listed as
+     * `$name`. A problem stops the boot.
+     *
+     * ```echo
+     * nexus::mcp::Resources::offer($s, 'blog://guides/style', name: 'style', mimeType: 'text/markdown', text: $guide);
+     * ```
+     */
+    public static function offer(
+        nexus::Services& $s,
+        const string& $uri,
+        name: const string& $name,
+        title: const string& $title = '',
+        description: const string& $description = '',
+        mimeType: const string& $mimeType = 'text/plain',
+        text: const string& $text
+    ) : void
+    {
+        Resources $resources = guard $s->find<Resources>() else {
+            $s->fail(.extension('nexus-mcp', "resource {$uri}: list nexus::mcp::Extension() before the extension that offers it"));
+            return;
+        };
+        usize $colon = $uri->find(':');
+        if ($colon == 0 || $colon >= $uri->size()) {
+            $s->fail(.extension('nexus-mcp', "resource '{$uri}' needs a URI with a scheme, like blog://guides/style"));
+            return;
+        }
+        if ($name->empty()) {
+            $s->fail(.extension('nexus-mcp', "resource {$uri} needs a name"));
+            return;
+        }
+        if ($resources->byUri->has($uri)) {
+            $s->fail(.extension('nexus-mcp', "resource {$uri} is offered twice"));
+            return;
+        }
+        $r = ResourceSpec($uri, $name, $title, $description, $mimeType, $text);
+        $resources->add(mv $r);
+    }
+
+    /**
+     * The resource under `$uri`, or null.
+     */
+    public const function find(const string& $uri) : ResourceSpec?
+    {
+        if (!$this->byUri->has($uri)) {
+            return null;
+        }
+        ResourceSpec $r = $this->byUri[$uri];
+        return $r;
+    }
+
+    /**
+     * How many resources there are.
+     */
+    public const function count() : usize
+    {
+        return $this->byUri->count();
+    }
+
+    /**
+     * The `resources/list` result.
+     */
+    public const function listing() : json::Value
+    {
+        json::Value $list = json::arr();
+        foreach ($this->byUri as $uri => const &$r) {
+            $list[] = $r->entry();
+        }
+        json::Value $o = json::object();
+        $o['resources'] = mv $list;
+        return $o;
+    }
+}

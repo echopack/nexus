@@ -1,10 +1,10 @@
 /**
  * nexus-mcp through its extension: the endpoint's handshake, the tool list and calls of a
- * hand-written tool, and what is refused on the way, with nexus-auth's memory tokens saying who
- * calls.
+ * hand-written tool, prompts and resources, and what is refused on the way, with nexus-auth's
+ * memory tokens saying who calls.
  */
 
-use nexus::mcp::{ToolSpec, Tools, Schema};
+use nexus::mcp::{ToolSpec, Tools, Schema, PromptSpec, ResourceSpec, Content};
 use ecotest::expect;
 use ecotest::http::{Api, Reply};
 use nexus::testing::TestApp;
@@ -78,6 +78,49 @@ internal struct TEchoMcp
     }
 }
 
+/**
+ * Answers a picture and what it shows, or a bare image, or a failure, as `pick` says.
+ */
+internal class TPicture
+{
+    public function handle(nexus::Payload& $payload, const string& $pick) : nexus::Response
+    {
+        if ($pick == 'bare') {
+            return nexus::Response(200, 'PNG-BYTES', type: 'image/jpeg; q=1');
+        }
+        $c = Content();
+        if ($pick == 'failed') {
+            return $c->text('the render broke')->failed()->response();
+        }
+        json::Value $about = json::object();
+        $about['width'] = json::int(2);
+        return $c->image('PNG-BYTES', 'image/png')->json($about)->response();
+    }
+}
+
+/**
+ * What `nexus gen` would write for a tool `picture` taking `pick`.
+ */
+internal struct TPictureMcp
+{
+    public static function spec() : ToolSpec
+    {
+        function<nexus::Response(nexus::Payload&, nexus::Fields&)> $run = function(nexus::Payload& $payload, nexus::Fields& $args) : nexus::Response {
+            string $pick = guard $args->string('pick', required: true) else {
+                return nexus::Response(text: 'no pick', status: 422);
+            };
+            guard $args->done() else ($p) {
+                return nexus::Reply::problem($payload, $p);
+            };
+            return TPicture()->handle($payload, $pick);
+        };
+        function<bool(container::Container)> $bound = function(container::Container $services) : bool {
+            return true;
+        };
+        return ToolSpec('picture', 'TPicture', Schema::of('{"type":"object","properties":{"pick":{"type":"string"}},"required":["pick"],"additionalProperties":false}'), $run, $bound);
+    }
+}
+
 #[atomic]
 internal class TLocked : nexus::Middleware
 {
@@ -113,6 +156,33 @@ internal class TExt : nexus::Extension
     }
 }
 
+/**
+ * Offers a prompt and a resource the way an app does, under the names it is given.
+ */
+internal class TOffers : nexus::Extension
+{
+    public string $prompt;
+    public string $uri;
+
+    public constructor(const string& $prompt, const string& $uri)
+    {
+        $this->prompt = $prompt;
+        $this->uri = $uri;
+    }
+
+    public function name() : string
+    {
+        return 'offers';
+    }
+
+    public function services(nexus::Services& $s) : status<nexus::BootError>
+    {
+        nexus::mcp::Prompts::offer($s, name: $this->prompt, title: 'Offered', text: 'Do it.');
+        nexus::mcp::Resources::offer($s, $this->uri, name: 'offered', mimeType: 'text/markdown', text: '# Offered');
+        return .ok;
+    }
+}
+
 internal class Rig
 {
     public TestApp $app;
@@ -122,11 +192,17 @@ internal class Rig
      */
     public Api $api;
 
-    public constructor()
+    public constructor(bare: bool $bare = false)
     {
         map<string, string> $vars = ['NEXUS_AUTH_KEY' => KEY];
-        array<ToolSpec> $tools = [TEchoMcp::spec(), TEchoMcp::locked()];
-        array<nexus::Extension> $exts = [nexus::auth::Extension('test', cost: crypto::PasswordCost(8, 1)), nexus::mcp::Extension(tools: $tools, name: 'tests', instructions: 'Call echo_text.'), TExt(true)];
+        array<ToolSpec> $tools = [TEchoMcp::spec(), TEchoMcp::locked(), TPictureMcp::spec()];
+        array<PromptSpec> $prompts = [];
+        array<ResourceSpec> $resources = [];
+        if (!$bare) {
+            $prompts[] = PromptSpec('tidy', 'Tidy up', 'Tidies the texts.', 'Call echo_text with each text, then ...');
+            $resources[] = ResourceSpec('tests://guide', 'guide', 'The guide', '', 'text/markdown', '# Guide');
+        }
+        array<nexus::Extension> $exts = [nexus::auth::Extension('test', cost: crypto::PasswordCost(8, 1)), nexus::mcp::Extension(tools: $tools, prompts: $prompts, resources: $resources, name: 'tests', instructions: 'Call echo_text.'), TExt(true)];
         $this->app = TestApp($exts, $vars);
         nexus::Payload $payload = $this->app->kernel->background('issue', 'test');
         nexus::auth::Issued $issued = guard $payload->get<nexus::auth::Tokens>()->issue('7');
@@ -198,7 +274,7 @@ test tools_are_listed_with_their_schema
 {
     $r = Rig();
     $r->rpc('tools/list')
-        ->count('$.result.tools', 2)
+        ->count('$.result.tools', 3)
         ->json('$.result.tools[0].name', 'echo_text')
         ->json('$.result.tools[0].title', 'Echo')
         ->json('$.result.tools[0].inputSchema.required[0]', 'text')
@@ -235,12 +311,92 @@ test a_tools_middleware_answers_for_it
 test the_endpoint_refuses_what_it_does_not_speak
 {
     $r = Rig();
-    $r->rpc('resources/list')->json('$.error.code', -32601);
+    $r->rpc('sampling/createMessage')->json('$.error.code', -32601);
     $r->app->api()->get('/mcp')->status(405)->header('Allow', 'POST');
     $r->api->post('/mcp', body: '{}', type: 'text/plain')->status(415);
     $r->api->with('MCP-Protocol-Version', '2024-01-01')->post('/mcp', json: '{}')->status(400);
     $r->api->post('/mcp', json: '{"jsonrpc":"2.0","method":"notifications/initialized"}')->status(202);
     $r->api->post('/mcp', body: 'nope', type: 'application/json')->json('$.error.code', -32700);
+}
+
+test initialize_offers_prompts_and_resources_when_there_are_any
+{
+    $r = Rig();
+    $r->rpc('initialize', '{"protocolVersion":"2025-06-18"}')
+        ->json('$.result.capabilities.prompts.listChanged', false)
+        ->json('$.result.capabilities.resources.subscribe', false);
+}
+
+test prompts_are_listed_and_given_as_a_user_message
+{
+    $r = Rig();
+    $r->rpc('prompts/list')
+        ->count('$.result.prompts', 1)
+        ->json('$.result.prompts[0].name', 'tidy')
+        ->json('$.result.prompts[0].title', 'Tidy up')
+        ->json('$.result.prompts[0].description', 'Tidies the texts.');
+    $r->rpc('prompts/get', '{"name":"tidy"}')
+        ->json('$.result.messages[0].role', 'user')
+        ->json('$.result.messages[0].content.type', 'text')
+        ->json('$.result.messages[0].content.text', 'Call echo_text with each text, then ...');
+    $r->rpc('prompts/get', '{"name":"nope"}')->json('$.error.code', -32602)->has('no prompt nope');
+}
+
+test resources_are_listed_and_read
+{
+    $r = Rig();
+    $r->rpc('resources/list')
+        ->count('$.result.resources', 1)
+        ->json('$.result.resources[0].uri', 'tests://guide')
+        ->json('$.result.resources[0].name', 'guide')
+        ->json('$.result.resources[0].mimeType', 'text/markdown');
+    $r->rpc('resources/templates/list')->count('$.result.resourceTemplates', 0);
+    $r->rpc('resources/read', '{"uri":"tests://guide"}')
+        ->json('$.result.contents[0].uri', 'tests://guide')
+        ->json('$.result.contents[0].mimeType', 'text/markdown')
+        ->json('$.result.contents[0].text', '# Guide');
+    $r->rpc('resources/read', '{"uri":"tests://other"}')->json('$.error.code', -32602);
+}
+
+test without_prompts_or_resources_their_methods_are_not_spoken
+{
+    $r = Rig(bare: true);
+    $r->rpc('initialize')->lacks('"prompts"')->lacks('"resources"');
+    $r->rpc('prompts/list')->json('$.error.code', -32601);
+    $r->rpc('resources/list')->json('$.error.code', -32601);
+}
+
+test a_tool_answers_an_image_and_a_document
+{
+    $r = Rig();
+    $r->call('picture', '{"pick":"both"}')
+        ->json('$.result.isError', false)
+        ->count('$.result.content', 2)
+        ->json('$.result.content[0].type', 'image')
+        ->json('$.result.content[0].mimeType', 'image/png')
+        ->json('$.result.content[0].data', crypto::base64('PNG-BYTES'))
+        ->json('$.result.content[1].type', 'text')
+        ->json('$.result.content[1].text', '{"width":2}')
+        ->json('$.result.structuredContent.width', 2);
+}
+
+test an_image_response_is_one_image
+{
+    $r = Rig();
+    $r->call('picture', '{"pick":"bare"}')
+        ->count('$.result.content', 1)
+        ->json('$.result.content[0].type', 'image')
+        ->json('$.result.content[0].mimeType', 'image/jpeg')
+        ->json('$.result.isError', false);
+}
+
+test a_content_can_fail
+{
+    $r = Rig();
+    $r->call('picture', '{"pick":"failed"}')
+        ->json('$.result.isError', true)
+        ->json('$.result.content[0].text', 'the render broke')
+        ->lacks('structuredContent');
 }
 
 test boot_refuses_a_tool_without_a_binding
@@ -258,4 +414,33 @@ test boot_needs_nexus_auth
     array<nexus::Extension> $exts = [nexus::mcp::Extension(), TExt(true)];
     $r = TestApp::attempt($exts, $vars);
     expect($r)->fails();
+}
+
+test prompts_and_resources_offered_by_a_later_extension_are_served
+{
+    map<string, string> $vars = ['NEXUS_AUTH_KEY' => KEY];
+    array<nexus::Extension> $exts = [nexus::auth::Extension('test', cost: crypto::PasswordCost(8, 1)), nexus::mcp::Extension(), TOffers('offered', 'tests://offered')];
+    $app = TestApp($exts, $vars);
+    expect($app->kernel->services->get<nexus::mcp::Prompts>()->count())->is(1 as usize);
+    ResourceSpec $r = expect($app->kernel->services->get<nexus::mcp::Resources>()->find('tests://offered'))->some();
+    expect($r->text)->is('# Offered');
+}
+
+test boot_refuses_a_bad_prompt_name_or_resource_uri
+{
+    map<string, string> $vars = ['NEXUS_AUTH_KEY' => KEY];
+    array<nexus::Extension> $badName = [nexus::auth::Extension('test'), nexus::mcp::Extension(), TOffers('two words', 'tests://ok')];
+    nexus::BootError $e = expect(TestApp::attempt($badName, $vars))->fails();
+    expect($e->lines()[0])->has("prompt name 'two words'");
+    array<nexus::Extension> $badUri = [nexus::auth::Extension('test'), nexus::mcp::Extension(), TOffers('fine', 'no-scheme')];
+    nexus::BootError $u = expect(TestApp::attempt($badUri, $vars))->fails();
+    expect($u->lines()[0])->has("resource 'no-scheme' needs a URI with a scheme");
+}
+
+test boot_without_nexus_mcp_refuses_an_offered_prompt
+{
+    map<string, string> $vars = ['NEXUS_AUTH_KEY' => KEY];
+    array<nexus::Extension> $exts = [nexus::auth::Extension('test'), TOffers('fine', 'tests://ok')];
+    nexus::BootError $e = expect(TestApp::attempt($exts, $vars))->fails();
+    expect($e->lines()[0])->has('prompt fine: list nexus::mcp::Extension() before the extension that offers it');
 }

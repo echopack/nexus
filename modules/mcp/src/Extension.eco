@@ -14,11 +14,14 @@ use container::{Builder, Container};
  * ```
  *
  * `name`, `title`, `version` and `instructions` are how the server introduces itself; the ones
- * not given keep `McpConfig`'s defaults.
+ * not given keep `McpConfig`'s defaults. `prompts` and `resources` are offered with the ones an
+ * extension after it adds with `Prompts::offer` and `Resources::offer`.
  */
 public class Extension : nexus::Extension
 {
     public array<ToolSpec> $tools;
+    public array<PromptSpec> $prompts;
+    public array<ResourceSpec> $resources;
     internal string? $named;
     internal string? $title;
     internal string? $version;
@@ -26,6 +29,8 @@ public class Extension : nexus::Extension
 
     public constructor(
         tools: array<ToolSpec> $tools = array<ToolSpec>(),
+        prompts: array<PromptSpec> $prompts = array<PromptSpec>(),
+        resources: array<ResourceSpec> $resources = array<ResourceSpec>(),
         name: string? $name = null,
         title: string? $title = null,
         version: string? $version = null,
@@ -33,6 +38,8 @@ public class Extension : nexus::Extension
     )
     {
         $this->tools = mv $tools;
+        $this->prompts = mv $prompts;
+        $this->resources = mv $resources;
         $this->named = $name;
         $this->title = $title;
         $this->version = $version;
@@ -73,8 +80,18 @@ public class Extension : nexus::Extension
             $all->add($t);
         }
         $s->bind<Tools>(put: $all);
+        $prompts = Prompts();
+        foreach ($this->prompts as const &$p) {
+            $prompts->add($p);
+        }
+        $s->bind<Prompts>(put: $prompts);
+        $resources = Resources();
+        foreach ($this->resources as const &$r) {
+            $resources->add($r);
+        }
+        $s->bind<Resources>(put: $resources);
         $s->bindAction<Endpoint>(method: .post, path: '/mcp', function(Container $c) : Endpoint {
-            return Endpoint($c->get<Tools>(), $c->get<McpConfig>(), $c->get<nexus::auth::Guards>());
+            return Endpoint($c->get<Tools>(), $c->get<Prompts>(), $c->get<Resources>(), $c->get<McpConfig>(), $c->get<nexus::auth::Guards>());
         });
         $s->bindAction<Refused>(method: .get, path: '/mcp');
         $s->route<Refused>(method: .delete, path: '/mcp');

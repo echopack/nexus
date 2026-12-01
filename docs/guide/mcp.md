@@ -116,9 +116,42 @@ $app->bindAction<ShowPost>((Container $c) => ShowPost($c->get<PostCRUD>()))
 
 The action's path parameters and its input's fields become the tool's arguments. `map:` renames them, tool argument to the name `handle()` uses, so the model sees a `post` argument while the action still gets its `id`. A path parameter and an input field may not share a name, since both end up side by side as arguments.
 
+## Answering with images
+
+Most tools answer with one JSON document, and a plain response does that. Some have more to say: a tool that renders a picture wants to hand the model the image itself, plus a few facts about it. `nexus::mcp::Content` builds such an answer, item by item:
+
+```echo title="src/Tools/RenderCoverTool.eco"
+public function handle(nexus::Payload& $payload, CoverRef $in) : result<nexus::Response, nexus::Problem>
+{
+    $cover = try $this->covers->render($in->post);
+    return .ok(nexus::mcp::Content()->image($cover->png, 'image/png')->json($cover->facts())->response());
+}
+```
+
+`text()` adds a text, `json()` adds a document as text and as `structuredContent` when it is an object, and `image()` adds the bytes, sent base64 encoded with their type. `failed()` marks the whole answer as an error the model reads. The items reach the model in the order you added them.
+
+If a tool only has a picture to give, it can skip the builder: a response whose type is `image/*` arrives as one image.
+
+## Prompts and resources
+
+Tools are what the model calls. Sometimes you would rather hand it a text: a guide to how your app's content is written, or a ready-made task the person using the client picks from a menu. MCP has two things for that, and nexus-mcp offers both where the app is wired:
+
+```echo title="src/Providers/McpProvider.eco"
+$app->prompt('review_post', title: 'Review a post', description: 'Checks a draft against the style guide.', text: std::embed::text('../../guides/review.md'));
+$app->resource('blog://guides/style', name: 'style', title: 'Style guide', mimeType: 'text/markdown', text: std::embed::text('../../guides/style.md'));
+```
+
+A prompt is listed by `prompts/list`, and `prompts/get` gives its text as a user message. The client usually shows prompts as commands the person picks. Prompt names follow the same rules as tool names.
+
+A resource sits under a URI with a scheme of your choosing. `resources/list` lists it and `resources/read` gives its text. Clients let the person attach a resource to the conversation.
+
+Neither is something the model fetches by itself. When the model should read a guide before it acts, offer the same text as a read-only tool too, and say so in the server's `instructions`.
+
+`initialize` only advertises prompts and resources when the app offers some. Without any, their methods answer "method not found", as before. A library that wires itself with `nexus::Services` uses `nexus::mcp::Prompts::offer` and `nexus::mcp::Resources::offer`, and the extension takes `prompts:` and `resources:` given by hand, like `tools:`.
+
 ## Calling the endpoint
 
-The endpoint is `POST /mcp`, the stateless form of MCP's Streamable HTTP transport: one JSON-RPC message per request, answered with one JSON body. It speaks `initialize`, `ping`, `tools/list` and `tools/call`. There are no sessions and no streams, so `GET` and `DELETE` on `/mcp` answer `405`.
+The endpoint is `POST /mcp`, the stateless form of MCP's Streamable HTTP transport: one JSON-RPC message per request, answered with one JSON body. It speaks `initialize`, `ping`, `tools/list` and `tools/call`, plus `prompts/list`, `prompts/get`, `resources/list`, `resources/templates/list` and `resources/read` when the app offers prompts or resources. There are no sessions and no streams, so `GET` and `DELETE` on `/mcp` answer `405`.
 
 A call looks like this:
 

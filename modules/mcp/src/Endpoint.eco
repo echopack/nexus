@@ -2,7 +2,9 @@ namespace nexus::mcp;
 
 /**
  * The MCP endpoint: one JSON-RPC message per POST, one JSON answer. It speaks `initialize`, `ping`,
- * `tools/list` and `tools/call`; a notification gets a bare 202.
+ * `tools/list` and `tools/call`, and once the app offers any, `prompts/list` and `prompts/get`,
+ * `resources/list`, `resources/templates/list` and `resources/read`; a notification gets a bare
+ * 202.
  *
  * Every message needs a signed in caller, read by nexus-auth's guards: the app's own tokens, or a
  * token an OAuth client was given for the `mcp` resource, which opens nothing else. Without one the
@@ -12,12 +14,16 @@ namespace nexus::mcp;
 public class Endpoint : nexus::Action
 {
     private Tools $tools;
+    private Prompts $prompts;
+    private Resources $resources;
     private McpConfig $config;
     private nexus::auth::Guards $guards;
 
-    public constructor(Tools $tools, McpConfig $config, nexus::auth::Guards $guards)
+    public constructor(Tools $tools, Prompts $prompts, Resources $resources, McpConfig $config, nexus::auth::Guards $guards)
     {
         $this->tools = $tools;
+        $this->prompts = $prompts;
+        $this->resources = $resources;
         $this->config = $config;
         $this->guards = $guards;
     }
@@ -54,12 +60,41 @@ public class Endpoint : nexus::Action
         if ($call->method == 'tools/call') {
             return $this->call($payload, $call);
         }
+        if ($this->prompts->count() > 0) {
+            if ($call->method == 'prompts/list') {
+                return Answer::result($call->id, $this->prompts->listing());
+            }
+            if ($call->method == 'prompts/get') {
+                string $name = Call::text($call->params, 'name');
+                PromptSpec $p = guard $this->prompts->find($name) else {
+                    return Answer::error($call->id, .invalidParams("no prompt {$name}; see prompts/list"));
+                };
+                return Answer::result($call->id, $p->message());
+            }
+        }
+        if ($this->resources->count() > 0) {
+            if ($call->method == 'resources/list') {
+                return Answer::result($call->id, $this->resources->listing());
+            }
+            if ($call->method == 'resources/templates/list') {
+                json::Value $none = json::object();
+                $none['resourceTemplates'] = json::arr();
+                return Answer::result($call->id, $none);
+            }
+            if ($call->method == 'resources/read') {
+                string $uri = Call::text($call->params, 'uri');
+                ResourceSpec $r = guard $this->resources->find($uri) else {
+                    return Answer::error($call->id, .invalidParams("no resource {$uri}; see resources/list"));
+                };
+                return Answer::result($call->id, $r->contents());
+            }
+        }
         return Answer::error($call->id, .methodNotFound($call->method));
     }
 
     /**
      * The `initialize` result: the revision the client asked for when it is spoken here, else the
-     * latest, and what this server is.
+     * latest, and what this server is and offers.
      */
     internal const function initialize(const json::Value& $params) : json::Value
     {
@@ -68,6 +103,17 @@ public class Endpoint : nexus::Action
         $tools['listChanged'] = json::bool(false);
         json::Value $capabilities = json::object();
         $capabilities['tools'] = $tools;
+        if ($this->prompts->count() > 0) {
+            json::Value $prompts = json::object();
+            $prompts['listChanged'] = json::bool(false);
+            $capabilities['prompts'] = $prompts;
+        }
+        if ($this->resources->count() > 0) {
+            json::Value $resources = json::object();
+            $resources['subscribe'] = json::bool(false);
+            $resources['listChanged'] = json::bool(false);
+            $capabilities['resources'] = $resources;
+        }
         json::Value $info = json::object();
         $info['name'] = json::str($this->config->name);
         if (!$this->config->title->empty()) {

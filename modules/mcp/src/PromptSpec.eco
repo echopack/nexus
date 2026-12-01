@@ -1,0 +1,47 @@
+namespace nexus::mcp;
+
+/**
+ * One prompt as nexus-mcp offers it: a text the person using the client picks, which the client
+ * then hands the model as a user message.
+ */
+public struct PromptSpec
+{
+    public string $name;
+    public string $title = '';
+    public string $description = '';
+    public string $text;
+
+    /**
+     * The entry `prompts/list` answers with.
+     */
+    public const function entry() : json::Value
+    {
+        json::Value $o = json::object();
+        $o['name'] = json::str($this->name);
+        if (!$this->title->empty()) {
+            $o['title'] = json::str($this->title);
+        }
+        if (!$this->description->empty()) {
+            $o['description'] = json::str($this->description);
+        }
+        return $o;
+    }
+
+    /**
+     * The `prompts/get` result: the text as one user message.
+     */
+    public const function message() : json::Value
+    {
+        json::Value $m = json::object();
+        $m['role'] = json::str('user');
+        $m['content'] = Content::textItem($this->text);
+        json::Value $messages = json::arr();
+        $messages[] = mv $m;
+        json::Value $o = json::object();
+        if (!$this->description->empty()) {
+            $o['description'] = json::str($this->description);
+        }
+        $o['messages'] = mv $messages;
+        return $o;
+    }
+}

@@ -1,0 +1,49 @@
+namespace nexus::mcp;
+
+/**
+ * One resource as nexus-mcp offers it: a text under a URI (`blog://guides/style`) that a client
+ * lists and reads, a guide or a reference for the model.
+ */
+public struct ResourceSpec
+{
+    public string $uri;
+    public string $name;
+    public string $title = '';
+    public string $description = '';
+    public string $mimeType = 'text/plain';
+    public string $text;
+
+    /**
+     * The entry `resources/list` answers with.
+     */
+    public const function entry() : json::Value
+    {
+        json::Value $o = json::object();
+        $o['uri'] = json::str($this->uri);
+        $o['name'] = json::str($this->name);
+        if (!$this->title->empty()) {
+            $o['title'] = json::str($this->title);
+        }
+        if (!$this->description->empty()) {
+            $o['description'] = json::str($this->description);
+        }
+        $o['mimeType'] = json::str($this->mimeType);
+        return $o;
+    }
+
+    /**
+     * The `resources/read` result: the text as the one content.
+     */
+    public const function contents() : json::Value
+    {
+        json::Value $c = json::object();
+        $c['uri'] = json::str($this->uri);
+        $c['mimeType'] = json::str($this->mimeType);
+        $c['text'] = json::str($this->text);
+        json::Value $list = json::arr();
+        $list[] = mv $c;
+        json::Value $o = json::object();
+        $o['contents'] = mv $list;
+        return $o;
+    }
+}

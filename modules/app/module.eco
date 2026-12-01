@@ -13,6 +13,8 @@
  *   $app->bind<PostService>(scoped: (Container $c) => PostService($c->get<PostRepository>()));
  *   $app->bindAction<ShowPost>(...)->route([.get], '/v1/posts/{id}')->tool('show_post');
  *   $app->bindTool<CreatePostTool>(...)->offer('create_post');
+ *   $app->prompt('review_post', title: 'Review a post', text: $guide);
+ *   $app->resource('blog://guides/style', name: 'style', mimeType: 'text/markdown', text: $style);
  *   $app->bindAsyncQueue<WorkerLane>();   // NEXUS_WORK_THREADS threads, or threads: 4
  *   $app->bindDistributedQueue<JobLane>(store: nexus::work::carbon::Store($app->get<carbon::DB>()))->into<WorkerLane>();
  *   $app->schedule(PruneAuth())->cron('0 3 * * *')->into<JobLane>();

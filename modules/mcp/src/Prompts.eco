@@ -1,0 +1,86 @@
+namespace nexus::mcp;
+
+/**
+ * Every prompt the app offers, by name, in the order they were added. Built at boot, read by every
+ * call.
+ */
+#[atomic]
+public class Prompts
+{
+    internal ordered_map<string, PromptSpec> $byName = ordered_map<string, PromptSpec>();
+
+    /**
+     * Adds `$p`; a second prompt of the same name replaces the first.
+     */
+    public function add(PromptSpec $p) : void
+    {
+        string $name = $p->name;
+        $this->byName[$name] = mv $p;
+    }
+
+    /**
+     * Offers `$text` as prompt `$name`, which the person using the client picks by its title. A
+     * problem stops the boot.
+     *
+     * ```echo
+     * nexus::mcp::Prompts::offer($s, name: 'review_post', title: 'Review a post', text: 'Read the post with show_post, then ...');
+     * ```
+     */
+    public static function offer(
+        nexus::Services& $s,
+        name: const string& $name,
+        title: const string& $title = '',
+        description: const string& $description = '',
+        text: const string& $text
+    ) : void
+    {
+        Prompts $prompts = guard $s->find<Prompts>() else {
+            $s->fail(.extension('nexus-mcp', "prompt {$name}: list nexus::mcp::Extension() before the extension that offers it"));
+            return;
+        };
+        if (!Tools::named($name)) {
+            $s->fail(.extension('nexus-mcp', "prompt name '{$name}' must be 1 to 64 letters, digits, _ and -, like review_post"));
+            return;
+        }
+        if ($prompts->byName->has($name)) {
+            $s->fail(.extension('nexus-mcp', "prompt {$name} is offered twice"));
+            return;
+        }
+        $p = PromptSpec($name, $title, $description, $text);
+        $prompts->add(mv $p);
+    }
+
+    /**
+     * The prompt named `$name`, or null.
+     */
+    public const function find(const string& $name) : PromptSpec?
+    {
+        if (!$this->byName->has($name)) {
+            return null;
+        }
+        PromptSpec $p = $this->byName[$name];
+        return $p;
+    }
+
+    /**
+     * How many prompts there are.
+     */
+    public const function count() : usize
+    {
+        return $this->byName->count();
+    }
+
+    /**
+     * The `prompts/list` result.
+     */
+    public const function listing() : json::Value
+    {
+        json::Value $list = json::arr();
+        foreach ($this->byName as $name => const &$p) {
+            $list[] = $p->entry();
+        }
+        json::Value $o = json::object();
+        $o['prompts'] = mv $list;
+        return $o;
+    }
+}

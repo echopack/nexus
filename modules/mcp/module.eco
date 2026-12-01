@@ -14,6 +14,10 @@
  * body. Every call needs a signed in caller, through nexus-auth's guards.
  * The endpoint is nexus-auth's resource `mcp`, so with nexus-oauth an MCP
  * client finds the sign in through the 401 and gets a token for it alone.
+ *
+ * Beside tools, the app may offer prompts (`Prompts::offer`) and resources
+ * (`Resources::offer`), texts a client lists and hands the model, and a
+ * tool may answer with several texts and images through `Content`.
  */
 
 #[module: "nexus-mcp"]
@@ -25,6 +29,7 @@
 #[depends: "../auth"]
 #[requires: "echopack/container" { version: "^0.1.0", source: git "https://github.com/echopack/container" }]
 #[requires: "echolang/libjson" { version: "^0.3.0", source: git "https://github.com/echolang/libjson" }]
+#[requires: "echolang/libcrypto" { version: "^0.3.3", source: git "https://github.com/echolang/libcrypto" }]
 
 #[hook: before_build { run: "nexus", args: ["gen"] }]
 

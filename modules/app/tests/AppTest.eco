@@ -276,6 +276,8 @@ internal class AApp : nexus::Extension
     {
         $app = nexus::App($s);
         $app->register(ItemsProvider());
+        $app->prompt('tidy_items', title: 'Tidy the items', text: 'List the items, then ...');
+        $app->resource('items://guide', name: 'guide', mimeType: 'text/markdown', text: '# Items');
         if ($this->noMethods) {
             array<nexus::Method> $none = [];
             $app->action<AShow>()->route($none, '/nowhere/{id}');
@@ -490,6 +492,17 @@ test a_distributed_queue_without_an_async_one_stops_the_boot
     $r = aBoot($app, true);
     nexus::BootError $e = expect($r)->fails();
     expect(aFirst($e))->has('AJobLane: a distributed queue needs an async queue to run on');
+}
+
+test prompts_and_resources_are_offered_where_the_app_is_wired
+{
+    TestApp $app = aApp();
+    nexus::mcp::PromptSpec $p = expect($app->kernel->services->get<nexus::mcp::Prompts>()->find('tidy_items'))->some();
+    expect($p->title)->is('Tidy the items');
+    expect($p->text)->is('List the items, then ...');
+    nexus::mcp::ResourceSpec $r = expect($app->kernel->services->get<nexus::mcp::Resources>()->find('items://guide'))->some();
+    expect($r->name)->is('guide');
+    expect($r->mimeType)->is('text/markdown');
 }
 
 test a_tool_without_nexus_mcp_stops_the_boot
