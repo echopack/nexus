@@ -351,12 +351,13 @@ internal class LTimedDrain : Extension
 test the_drain_after_the_requests_gets_a_grace_of_its_own
 {
     $s = LSignals();
-    array<Extension> $exts = [LTimedDrain(400)];
+    array<Extension> $exts = [LTimedDrain(700)];
     Kernel $k = lBoot($exts);
     $o = Serve();
-    $o->grace = std::time::duration::millis(600);
-    // the requests take 400ms of the grace, the drain 400ms more: each fits, both together do not
-    int32 $code = nexus::Console::serve($k, LSlowStop(400), $o, 'app', () : bool => $s->poll(), function() : void {
+    $o->grace = std::time::duration::millis(1200);
+    // the requests take 700ms of the grace, the drain 700ms more: each fits with room for a busy
+    // machine, both together do not
+    int32 $code = nexus::Console::serve($k, LSlowStop(700), $o, 'app', () : bool => $s->poll(), function() : void {
         $s->quits->add(1);
     });
     expect($code)->is(0);

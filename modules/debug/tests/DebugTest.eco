@@ -639,6 +639,7 @@ test a_stream_ends_once_its_life_went_by
 internal class DStalled : nexus::EventStream
 {
     public atomic<bool> $stuck = atomic<bool>(true);
+    public atomic<bool> $waiting = atomic<bool>(false);
     public atomic<int32> $got = atomic<int32>(0);
     public atomic<bool> $closed = atomic<bool>(false);
 
@@ -649,6 +650,7 @@ internal class DStalled : nexus::EventStream
 
     public function send(const nexus::ServerEvent& $e) : bool
     {
+        $this->waiting->store(true);
         while ($this->stuck->load()) {
             thread::sleep(2);
         }
@@ -713,14 +715,22 @@ test a_viewer_that_stops_reading_holds_up_nobody_and_is_let_go
     $quick = DQuick();
     $t->follow($stalled, 0, 200);
     $t->follow($quick, 0, 200);
-    int64 $n = 0;
+    json::Value $first = json::object();
+    $first['n'] = json::int(0);
+    $t->publish($first);
+    // stuck on the first event alone, so the rest fill its queue however late its writer started
+    std::time::instant $start = .now();
+    while (!$stalled->waiting->load() && $start->elapsed() < std::time::duration::secs(2)) {
+        thread::sleep(2);
+    }
+    int64 $n = 1;
     while ($n < 300) {
         json::Value $doc = json::object();
         $doc['n'] = json::int($n);
         $t->publish($doc);
         $n++;
     }
-    std::time::instant $start = .now();
+    $start = .now();
     while ($quick->got->load() < 300 && $start->elapsed() < std::time::duration::secs(2)) {
         thread::sleep(2);
     }
