@@ -11,7 +11,7 @@ Writing those schemas by hand, and keeping them in step with your code, is exact
 To add it, require the module in your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/mcp" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/mcp" { version: "^0.1.0" }]
 ```
 
 Then list its extension after nexus-auth, since every call needs a signed in caller, and before your app:

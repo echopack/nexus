@@ -11,7 +11,7 @@ nexus-work is how you do that. A task is a struct: its fields are its data, its 
 To add it, require the module in your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/work" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/work" { version: "^0.1.0" }]
 ```
 
 Then put its extension in your app's extension list, before your app's own extension (the one that binds queues):
@@ -287,7 +287,7 @@ A task whose tries keep ending without ever settling (because its server keeps d
 For production you will want **nexus-work-carbon**, which keeps the store in your app's [database](./database.md). Require it next to nexus-work:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/work/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/work/carbon" { version: "^0.1.0" }]
 ```
 
 and list its extension after nexus-carbon's:

@@ -11,8 +11,8 @@ nexus-cache is a small key/value cache for exactly that. Keys and values are str
 To add it, require the module in your app's `module.eco`, plus the Redis module if the cache may live in Redis:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/cache" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/cache/redis" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/cache" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/cache/redis" { version: "^0.1.0" }]
 ```
 
 Then list their extensions, the Redis one after the cache one:

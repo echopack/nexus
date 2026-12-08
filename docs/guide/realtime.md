@@ -11,8 +11,8 @@ nexus-realtime gives you exactly that. A browser opens one websocket at `/realti
 To add it, require the module in your app's `module.eco`, plus the Redis module if the app may run on more than one server:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/realtime" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/realtime/redis" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/realtime" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/realtime/redis" { version: "^0.1.0" }]
 ```
 
 Then list their extensions after nexus-auth, whose guards say who is opening a socket:

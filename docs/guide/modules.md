@@ -13,7 +13,7 @@ This page is the map. Each entry says what the module is for, how to add it, and
 A module takes two lines. The first goes in your `module.eco`, with the module's path inside the nexus repository:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/work" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/work" { version: "^0.1.0" }]
 ```
 
 The second goes in your list of extensions, before your app:

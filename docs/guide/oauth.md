@@ -13,8 +13,8 @@ If OAuth has always looked like a wall of RFCs, don't worry. Most of it is handl
 To add it, require the module in your app's `module.eco`. The carbon store is a separate module, so you may run in memory first and add the database later:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/oauth" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/oauth/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/oauth" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/oauth/carbon" { version: "^0.1.0" }]
 ```
 
 Then list its extensions after nexus-auth's, since nexus-oauth adds its guard to nexus-auth's:

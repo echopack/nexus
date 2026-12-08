@@ -11,7 +11,7 @@ nexus-mail takes care of that. A mail is a struct, its templates are compiled an
 To add it, require the module in your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/mail" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/mail" { version: "^0.1.0" }]
 ```
 
 Then put its extension in your app's extension list:

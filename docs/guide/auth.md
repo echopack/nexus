@@ -13,8 +13,8 @@ Security code has a way of looking intimidating. Don't worry: your part is a few
 To add it, require the module in your app's `module.eco`, plus the carbon store if you want credentials in your database:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/auth" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/auth/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/auth" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/auth/carbon" { version: "^0.1.0" }]
 ```
 
 Then list its extensions after nexus-carbon and before your app. The first argument is the prefix your tokens start with:

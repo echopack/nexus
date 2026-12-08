@@ -11,9 +11,9 @@ nexus-debug puts all of it in one place: a small web console served by your runn
 To add it, require the module in your app's `module.eco`. The two extras add the queues and the realtime sockets to the console, if your app uses those:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/debug" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/debug/work" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/debug/realtime" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/debug" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/debug/work" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/debug/realtime" { version: "^0.1.0" }]
 ```
 
 Then list the extension early, so it times the whole request, and after nexus-auth when its gate reads the sign in. The extras go after the module they look at:

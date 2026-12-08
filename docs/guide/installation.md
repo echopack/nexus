@@ -20,11 +20,11 @@ A nexus app is an ordinary Echo module. Create a directory for it and add a `mod
 #[module: "blog"]
 #[version: "0.1.0"]
 
-#[requires: "echopack/nexus" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/http" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/app" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/container" { version: "^0.1.0", source: git "https://github.com/echopack/container" }]
-#[requires: "echolang/libjson" { version: "^0.3.0", source: git "https://github.com/echolang/libjson" }]
+#[requires: "echopack/nexus" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/http" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/app" { version: "^0.1.0" }]
+#[requires: "echopack/container" { version: "^0.1.0" }]
+#[requires: "echolang/libjson" { version: "^0.3.0" }]
 
 // write the generated code before every build
 #[hook: before_build { run: "nexus", args: ["gen"] }]

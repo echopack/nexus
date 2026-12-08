@@ -13,7 +13,7 @@ nexus-crud holds what the five share in one `nexus::crud::Crud` per model. Each 
 nexus-crud is a module, built on [the database](./database.md) and [transformers](./transformers.md). Require it in your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/crud" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/crud" { version: "^0.1.0" }]
 ```
 
 There is no extension to add: a crud is a plain class you bind in the provider that owns the model.

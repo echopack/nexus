@@ -11,8 +11,8 @@ nexus-files gives each place you keep files a name and a type, and puts the choi
 To add it, require the module in your app's `module.eco`, plus the S3 module if a disk may live in a bucket:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/files" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/files/s3" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/files" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/files/s3" { version: "^0.1.0" }]
 ```
 
 Then list their extensions, the S3 one after the files one:

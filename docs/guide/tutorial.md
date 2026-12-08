@@ -15,11 +15,11 @@ Everything here is a trimmed version of the blog in `examples/blog`, so you may 
 Posts live in a database, and the API answers with JSON built from models. Two modules cover that: nexus-carbon (a [carbon](https://github.com/echopack/carbon) database with a session per request) and nexus-rest ([transformers](./transformers.md)). Add them, plus carbon itself and its MySQL driver, to `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/rest" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/carbon" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
-#[requires: "echopack/carbon/drivers/mysql" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
-#[requires: "echopack/rest" { version: "^0.2.1", source: git "https://github.com/echopack/rest" }]
+#[requires: "echopack/nexus/modules/carbon" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/rest" { version: "^0.1.0" }]
+#[requires: "echopack/carbon" { version: "^0.2.1" }]
+#[requires: "echopack/carbon/drivers/mysql" { version: "^0.2.1" }]
+#[requires: "echopack/rest" { version: "^0.2.1" }]
 
 #[sources: "src/**/*.eco"]
 #[if: !NEXUS_NOGEN]

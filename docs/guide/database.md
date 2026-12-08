@@ -7,9 +7,9 @@ description: A carbon database for your app. A session per request with a pooled
 nexus talks to databases through [carbon](https://github.com/echopack/carbon), the active record library for Echo. The glue lives in the `nexus-carbon` module. Add it to your app's `module.eco`, next to carbon itself and a driver:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/carbon" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
-#[requires: "echopack/carbon/drivers/mysql" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
+#[requires: "echopack/nexus/modules/carbon" { version: "^0.1.0" }]
+#[requires: "echopack/carbon" { version: "^0.2.1" }]
+#[requires: "echopack/carbon/drivers/mysql" { version: "^0.2.1" }]
 ```
 
 Then put the extension in your app's extensions list, after the HTTP server and before your own app:

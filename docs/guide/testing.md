@@ -9,8 +9,8 @@ nexus apps are tested with two modules. `nexus-testing` boots your app in proces
 ```echo title="module.eco"
 #[target: test] {
     #[sources: "tests/**/*.eco"]
-    #[requires: "echopack/nexus/modules/testing" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-    #[requires: "echopack/nexus/modules/carbon/testing" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+    #[requires: "echopack/nexus/modules/testing" { version: "^0.1.0" }]
+    #[requires: "echopack/nexus/modules/carbon/testing" { version: "^0.1.0" }]
 }
 ```
 
@@ -282,7 +282,7 @@ Tests are grouped with `#[group: ...]`, and the blog's manifest turns each group
 ```echo title="module.eco"
 #[target: test] {
     #[sources: "tests/**/*.eco"]
-    #[requires: "echopack/carbon/fake" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
+    #[requires: "echopack/carbon/fake" { version: "^0.2.1" }]
     // the two testing modules ...
 }
 

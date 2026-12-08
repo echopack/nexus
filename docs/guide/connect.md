@@ -11,8 +11,8 @@ nexus-connect walks that path for you. It is an OpenID Connect relying party wit
 To add it, require the module in your app's `module.eco`, plus its carbon store when you keep sign-ins in your database:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/connect" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
-#[requires: "echopack/nexus/modules/connect/carbon" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/connect" { version: "^0.1.0" }]
+#[requires: "echopack/nexus/modules/connect/carbon" { version: "^0.1.0" }]
 ```
 
 Then list its extensions after nexus-auth's:

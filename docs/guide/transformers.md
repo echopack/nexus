@@ -13,7 +13,7 @@ nexus-rest gives each model a **transformer**: one shared class that knows how t
 nexus-rest is a module. Require it in your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/rest" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/rest" { version: "^0.1.0" }]
 ```
 
 There is no extension to add to your extensions list: transformers are registered by the provider that owns the model, with `$app->bindTransformer<M, T>()`, as you will see below. [Modules](./modules.md) lists the others.

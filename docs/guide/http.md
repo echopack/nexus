@@ -7,7 +7,7 @@ description: nexus-http serves your app over HTTP/1.1. Where it listens, how man
 Your app needs something that takes a connection, reads a request off it and writes the answer back. In nexus that is a transport, and the HTTP/1.1 one lives in the `nexus-http` module. Add it to your app's `module.eco`:
 
 ```echo title="module.eco"
-#[requires: "echopack/nexus/modules/http" { version: "^0.1.0", source: git "https://github.com/echopack/nexus" }]
+#[requires: "echopack/nexus/modules/http" { version: "^0.1.0" }]
 ```
 
 Then list it first in your app's extensions:
