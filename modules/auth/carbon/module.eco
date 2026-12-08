@@ -16,9 +16,9 @@
 #[depends: "../../.."]
 #[depends: ".."]
 #[depends: "../../carbon"]
-#[requires: "echopack/carbon" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
-#[requires: "echopack/container" { version: "^0.1.0", source: git "https://github.com/echopack/container" }]
-#[requires: "echolang/libjson" { version: "^0.3.0", source: git "https://github.com/echolang/libjson" }]
+#[requires: "echopack/carbon" { version: "^0.2.1" }]
+#[requires: "echopack/container" { version: "^0.1.0" }]
+#[requires: "echolang/libjson" { version: "^0.3.0" }]
 
 #[hook: before_build { run: "nexus", args: ["gen"] }]
 
@@ -31,7 +31,7 @@
 #[end]
 
 #[target: test] {
-    #[requires: "echopack/carbon/fake" { version: "^0.2.1", source: git "https://github.com/echopack/carbon" }]
+    #[requires: "echopack/carbon/fake" { version: "^0.2.1" }]
     #[depends: "../../testing"]
     #[sources: "tests/*.eco"]
 }

@@ -1,96 +1,21 @@
 {
-  "lockVersion": 2,
+  "lockVersion": 3,
   "packages": [
     {
-      "name": "echopack/rest",
-      "version": "0.2.1",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/rest"
-      },
-      "rev": "33f2b86e5a34977bd9f1fdc9d25c95ce471e7fa9",
-      "sha256": "85365996adc977dd20d6973d3b9a7e1a7d54a3b031118c7b22ed7e2e00986468",
-      "requires": [
-        "echolang/libjson",
-        "echolang/libhttp",
-        "echopack/calendar"
-      ]
-    },
-    {
-      "name": "echopack/calendar",
-      "version": "0.1.2",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/calendar"
-      },
-      "rev": "b2ef806e2572fc3f363392fdb9e8cb81dc9bdc62",
-      "sha256": "f4cceef46e395e35d00e90a453dd244cc75529f2daff5643381751725ae81d18",
-      "requires": []
-    },
-    {
-      "name": "echolang/libhttp",
-      "version": "0.2.11",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libhttp"
-      },
-      "rev": "382feefc608d44a51b6fbee5c9560f86b64c9385",
-      "sha256": "55ae981ca262ea2cf8eeebe437907af386e35bdaba82e15c4f6518f7556fb932",
-      "requires": []
-    },
-    {
-      "name": "echolang/libjson",
-      "version": "0.3.0",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libjson"
-      },
-      "rev": "5d646d796c5ba5c60670231d80ec0f151a7598c6",
-      "sha256": "91bdc6d0a553efc11e46ff1dee29916367679ebb5f3d425b7e317ccf7407ff31",
-      "requires": []
-    },
-    {
-      "name": "echolang/libcrypto",
-      "version": "0.3.3",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcrypto"
-      },
-      "rev": "3fba8f815d9e64bdad62e2b7182322061690ce39",
-      "sha256": "967109386299591b31f1a257597e6931800e241435b3b81b959404149e49e343",
-      "requires": []
-    },
-    {
-      "name": "echopack/container",
-      "version": "0.1.0",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/container"
-      },
-      "rev": "3264ab412767f43f2857cff91b828ac858cb54ba",
-      "sha256": "09d258f5eb5482b4c5123a46605df7f25e10a5d602d7b62be92d04ae331c6327",
-      "requires": []
-    },
-    {
-      "name": "echolang/libcommand",
-      "version": "0.1.6",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcommand"
-      },
-      "rev": "4020d4f35546c78372c06aa01248776bed596758",
-      "sha256": "4bfae8b9b27946520a9baa3cfa4cb4afa1d3cc91067e9593165442b54eb3bee5",
-      "requires": []
-    },
-    {
       "name": "echolang/ecotest",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/ecotest"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "f8df70408f7b763b1a5009097b33caca088c0c34",
-      "sha256": "ffc20fdad5fa09f9e6034133619a9414dfd150d423d06e844efdfaeebcb2481a",
+      "rev": "3dca4c1807a7451738a9d9880a920cffbdf11c74",
+      "sha256": "c387150315691983c448e0b0efe54a6d68bd4ef77914638e6b37873c94871eca",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/ecotest/0.3.5",
+        "sha256": "ed3945aa03a793df2346087798a11db5a65133855dd353154281baecd7491d74",
+        "path": ""
+      },
       "requires": [
         "echolang/libcommand",
         "echolang/libjson",
@@ -101,14 +26,143 @@
       ]
     },
     {
+      "name": "echolang/libjson",
+      "version": "0.3.0",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "5d646d796c5ba5c60670231d80ec0f151a7598c6",
+      "sha256": "91bdc6d0a553efc11e46ff1dee29916367679ebb5f3d425b7e317ccf7407ff31",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libjson/0.3.0",
+        "sha256": "5b09e6f567c0060cad9bc105dc5f3504f46da6245d0275b6bfefa946f80240df",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
       "name": "echolang/libcurl",
       "version": "1.0.2",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcurl"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
       "rev": "29eb5a3766dc458a79caafaf046d08e0cbda7a5f",
       "sha256": "2d058ba7671879bcbec34cd219011cbfc7ee08f2a041fd889a4fd05914be8ad1",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcurl/1.0.2",
+        "sha256": "80ae6ff7df5cc98b9b448cedfbb3e8c4929ca098e6591c2792df3e7e60979275",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echolang/libcommand",
+      "version": "0.1.6",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "4020d4f35546c78372c06aa01248776bed596758",
+      "sha256": "4bfae8b9b27946520a9baa3cfa4cb4afa1d3cc91067e9593165442b54eb3bee5",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcommand/0.1.6",
+        "sha256": "b675fff218191039c1e4313e83d3cdca65211ddc07f742139f40702520c5fc0a",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echopack/container",
+      "version": "0.1.0",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "3264ab412767f43f2857cff91b828ac858cb54ba",
+      "sha256": "09d258f5eb5482b4c5123a46605df7f25e10a5d602d7b62be92d04ae331c6327",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/container/0.1.0",
+        "sha256": "526ffc6482718c55f15af33dbcdbcd6e478cfb66dade9d7b67b077d24c9bbe09",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echopack/calendar",
+      "version": "0.1.2",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "b2ef806e2572fc3f363392fdb9e8cb81dc9bdc62",
+      "sha256": "f4cceef46e395e35d00e90a453dd244cc75529f2daff5643381751725ae81d18",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/calendar/0.1.2",
+        "sha256": "8e4946be691ca3152de6de45d0f970c263b1bb6ec87a7dd8df675c5e30f469f7",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echolang/libcrypto",
+      "version": "0.3.3",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "3fba8f815d9e64bdad62e2b7182322061690ce39",
+      "sha256": "967109386299591b31f1a257597e6931800e241435b3b81b959404149e49e343",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcrypto/0.3.3",
+        "sha256": "885723f0973749e5eb969f4af3260498b6b4e2bafeb60329c7963e2d62e99412",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echopack/rest",
+      "version": "0.2.2",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "68d664cdc7f8aaf50de23af41995e4466f5b5435",
+      "sha256": "0d38a04c075c8bc77604825ba5f6b9f0dd39bd354ea1a2c0f0899eb1e0c3f31a",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/rest/0.2.2",
+        "sha256": "baf114529aeb71b3335f9cc8f6b067aa6c8eb05a1caac3f939ba79d253a66ced",
+        "path": ""
+      },
+      "requires": [
+        "echolang/libjson",
+        "echolang/libhttp",
+        "echopack/calendar"
+      ]
+    },
+    {
+      "name": "echolang/libhttp",
+      "version": "0.2.11",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "382feefc608d44a51b6fbee5c9560f86b64c9385",
+      "sha256": "55ae981ca262ea2cf8eeebe437907af386e35bdaba82e15c4f6518f7556fb932",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libhttp/0.2.11",
+        "sha256": "b4994d7369908f946ae7daf6a013abef197a1b25b314ffeed2f4f2fe7bf16e4c",
+        "path": ""
+      },
       "requires": []
     }
   ]

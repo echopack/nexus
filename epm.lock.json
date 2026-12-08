@@ -1,110 +1,96 @@
 {
-  "lockVersion": 2,
+  "lockVersion": 3,
   "packages": [
     {
-      "name": "echolang/libhttp",
-      "version": "0.2.11",
+      "name": "echolang/ecotest",
+      "version": "0.3.5",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libhttp"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "382feefc608d44a51b6fbee5c9560f86b64c9385",
-      "sha256": "55ae981ca262ea2cf8eeebe437907af386e35bdaba82e15c4f6518f7556fb932",
-      "requires": []
-    },
-    {
-      "name": "echopack/rest",
-      "version": "0.2.1",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/rest"
+      "rev": "3dca4c1807a7451738a9d9880a920cffbdf11c74",
+      "sha256": "c387150315691983c448e0b0efe54a6d68bd4ef77914638e6b37873c94871eca",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/ecotest/0.3.5",
+        "sha256": "ed3945aa03a793df2346087798a11db5a65133855dd353154281baecd7491d74",
+        "path": ""
       },
-      "rev": "33f2b86e5a34977bd9f1fdc9d25c95ce471e7fa9",
-      "sha256": "85365996adc977dd20d6973d3b9a7e1a7d54a3b031118c7b22ed7e2e00986468",
       "requires": [
+        "echolang/libcommand",
         "echolang/libjson",
-        "echolang/libhttp",
-        "echopack/calendar"
+        "echolang/libcurl"
+      ],
+      "packages": [
+        "modules/http"
       ]
-    },
-    {
-      "name": "echopack/calendar",
-      "version": "0.1.2",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/calendar"
-      },
-      "rev": "b2ef806e2572fc3f363392fdb9e8cb81dc9bdc62",
-      "sha256": "f4cceef46e395e35d00e90a453dd244cc75529f2daff5643381751725ae81d18",
-      "requires": []
     },
     {
       "name": "echolang/libjson",
       "version": "0.3.0",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libjson"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
       "rev": "5d646d796c5ba5c60670231d80ec0f151a7598c6",
       "sha256": "91bdc6d0a553efc11e46ff1dee29916367679ebb5f3d425b7e317ccf7407ff31",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libjson/0.3.0",
+        "sha256": "5b09e6f567c0060cad9bc105dc5f3504f46da6245d0275b6bfefa946f80240df",
+        "path": ""
+      },
       "requires": []
     },
     {
-      "name": "echolang/libredis",
-      "version": "0.1.1",
+      "name": "echolang/libcurl",
+      "version": "1.0.2",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libredis"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "bef989a79a2dea6a6bf852d12c80f84f397fe6c2",
-      "sha256": "35c1bbfc0f0b4858dad4425277c6938ae76e1351ac3d86fc4af1668c1000781a",
-      "requires": [
-        "echolang/libtcp",
-        "echolang/libcrypto"
-      ]
-    },
-    {
-      "name": "echolang/libcrypto",
-      "version": "0.3.3",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcrypto"
+      "rev": "29eb5a3766dc458a79caafaf046d08e0cbda7a5f",
+      "sha256": "2d058ba7671879bcbec34cd219011cbfc7ee08f2a041fd889a4fd05914be8ad1",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcurl/1.0.2",
+        "sha256": "80ae6ff7df5cc98b9b448cedfbb3e8c4929ca098e6591c2792df3e7e60979275",
+        "path": ""
       },
-      "rev": "3fba8f815d9e64bdad62e2b7182322061690ce39",
-      "sha256": "967109386299591b31f1a257597e6931800e241435b3b81b959404149e49e343",
       "requires": []
     },
     {
-      "name": "echolang/libtcp",
-      "version": "0.2.3",
+      "name": "echolang/libcommand",
+      "version": "0.1.6",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libtcp"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "f8449f7048514fc6cd1287db1353b3437e6f62b2",
-      "sha256": "6ce318e853ee8fd05d36820383e6f737ccb07adba0ae6f1c35d7c0b15140e558",
-      "requires": []
-    },
-    {
-      "name": "echopack/container",
-      "version": "0.1.0",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/container"
+      "rev": "4020d4f35546c78372c06aa01248776bed596758",
+      "sha256": "4bfae8b9b27946520a9baa3cfa4cb4afa1d3cc91067e9593165442b54eb3bee5",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcommand/0.1.6",
+        "sha256": "b675fff218191039c1e4313e83d3cdca65211ddc07f742139f40702520c5fc0a",
+        "path": ""
       },
-      "rev": "3264ab412767f43f2857cff91b828ac858cb54ba",
-      "sha256": "09d258f5eb5482b4c5123a46605df7f25e10a5d602d7b62be92d04ae331c6327",
       "requires": []
     },
     {
       "name": "echopack/carbon",
-      "version": "0.2.1",
+      "version": "0.2.3",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/carbon"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "d39f68246901ee9200e628f850a8d681316bf816",
-      "sha256": "030d26db7e47f629b19e58f523f1db85179d91607d981b381bca0f26d29fc861",
+      "rev": "2f25bcb82adfc0de323288effa31df852e0d96bf",
+      "sha256": "ac5d61c0d8c38630db40bc062dff0f724d39f92f3192bd0d736026e1c5b8884a",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/carbon/0.2.3",
+        "sha256": "bf457c5f741277dc1caefb1ec7280de9745fc7ceb10ad408ae0d5c629728d6e2",
+        "path": ""
+      },
       "requires": [
         "echopack/hydrahon",
         "echopack/calendar",
@@ -119,68 +105,166 @@
     },
     {
       "name": "echolang/libmysql",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libmysql"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "7b1df3334ec1e991460ebb643e9d75a66d7008ab",
-      "sha256": "e292e4ea6bebea8bad5b236842b4319c8fe51d4d64c367a870afc0f1e6c4cefd",
+      "rev": "58a45d4a0cfb4f85041f28c7a5ea0f209cce396e",
+      "sha256": "805ace2264b9f6caff90e8d0d2cc50120a15e3621fcf574ee36ca3660c3e942f",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libmysql/0.1.3",
+        "sha256": "ef0726404814813d29c6d3c9ff9c065af879a1ae57755a2f41f2790bde52167a",
+        "path": ""
+      },
       "requires": [
         "echolang/libtcp",
         "echolang/libcrypto"
       ]
     },
     {
+      "name": "echolang/libcrypto",
+      "version": "0.3.3",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "3fba8f815d9e64bdad62e2b7182322061690ce39",
+      "sha256": "967109386299591b31f1a257597e6931800e241435b3b81b959404149e49e343",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libcrypto/0.3.3",
+        "sha256": "885723f0973749e5eb969f4af3260498b6b4e2bafeb60329c7963e2d62e99412",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echolang/libtcp",
+      "version": "0.2.3",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "f8449f7048514fc6cd1287db1353b3437e6f62b2",
+      "sha256": "6ce318e853ee8fd05d36820383e6f737ccb07adba0ae6f1c35d7c0b15140e558",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libtcp/0.2.3",
+        "sha256": "25f6092e831c0e3d953c73d6df41d864c019d13949e0e75f4f7965d5b7e306a2",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
+      "name": "echopack/calendar",
+      "version": "0.1.2",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "b2ef806e2572fc3f363392fdb9e8cb81dc9bdc62",
+      "sha256": "f4cceef46e395e35d00e90a453dd244cc75529f2daff5643381751725ae81d18",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/calendar/0.1.2",
+        "sha256": "8e4946be691ca3152de6de45d0f970c263b1bb6ec87a7dd8df675c5e30f469f7",
+        "path": ""
+      },
+      "requires": []
+    },
+    {
       "name": "echopack/hydrahon",
       "version": "0.1.4",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echopack/hydrahon"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
       "rev": "f34df4c2dc7869394374118a8533f6fe381fd23a",
       "sha256": "0286a7f8e7714702ac5ef55dc124b1f3dc779210d2b2093586ed07b736f2d7f6",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/hydrahon/0.1.4",
+        "sha256": "7411b68457e6d4260a99b9bc2d89e2689645fcf3ac69d42d4ca074f32d6357fc",
+        "path": ""
+      },
       "requires": []
     },
     {
-      "name": "echolang/libcommand",
-      "version": "0.1.6",
+      "name": "echopack/container",
+      "version": "0.1.0",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcommand"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "4020d4f35546c78372c06aa01248776bed596758",
-      "sha256": "4bfae8b9b27946520a9baa3cfa4cb4afa1d3cc91067e9593165442b54eb3bee5",
+      "rev": "3264ab412767f43f2857cff91b828ac858cb54ba",
+      "sha256": "09d258f5eb5482b4c5123a46605df7f25e10a5d602d7b62be92d04ae331c6327",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/container/0.1.0",
+        "sha256": "526ffc6482718c55f15af33dbcdbcd6e478cfb66dade9d7b67b077d24c9bbe09",
+        "path": ""
+      },
       "requires": []
     },
     {
-      "name": "echolang/libcurl",
-      "version": "1.0.2",
+      "name": "echolang/libredis",
+      "version": "0.1.2",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libcurl"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
-      "rev": "29eb5a3766dc458a79caafaf046d08e0cbda7a5f",
-      "sha256": "2d058ba7671879bcbec34cd219011cbfc7ee08f2a041fd889a4fd05914be8ad1",
-      "requires": []
-    },
-    {
-      "name": "echolang/ecotest",
-      "version": "0.3.4",
-      "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/ecotest"
+      "rev": "84b751fbea3bb171f40d282cddfc5b2da6ff822b",
+      "sha256": "e4c7b93a7d86a4ce2ce31ce8155fc68cfe8a2847f7d5a6b66e40bf2fee6d739b",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libredis/0.1.2",
+        "sha256": "f3d8a02bd7a87d2886d937bd06cb938f0f1d94e4086855682fc674b0733eb696",
+        "path": ""
       },
-      "rev": "f8df70408f7b763b1a5009097b33caca088c0c34",
-      "sha256": "ffc20fdad5fa09f9e6034133619a9414dfd150d423d06e844efdfaeebcb2481a",
       "requires": [
-        "echolang/libcommand",
-        "echolang/libjson",
-        "echolang/libcurl"
-      ],
-      "packages": [
-        "modules/http"
+        "echolang/libtcp",
+        "echolang/libcrypto"
       ]
+    },
+    {
+      "name": "echopack/rest",
+      "version": "0.2.2",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "68d664cdc7f8aaf50de23af41995e4466f5b5435",
+      "sha256": "0d38a04c075c8bc77604825ba5f6b9f0dd39bd354ea1a2c0f0899eb1e0c3f31a",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echopack/rest/0.2.2",
+        "sha256": "baf114529aeb71b3335f9cc8f6b067aa6c8eb05a1caac3f939ba79d253a66ced",
+        "path": ""
+      },
+      "requires": [
+        "echolang/libjson",
+        "echolang/libhttp",
+        "echopack/calendar"
+      ]
+    },
+    {
+      "name": "echolang/libhttp",
+      "version": "0.2.11",
+      "source": {
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
+      },
+      "rev": "382feefc608d44a51b6fbee5c9560f86b64c9385",
+      "sha256": "55ae981ca262ea2cf8eeebe437907af386e35bdaba82e15c4f6518f7556fb932",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libhttp/0.2.11",
+        "sha256": "b4994d7369908f946ae7daf6a013abef197a1b25b314ffeed2f4f2fe7bf16e4c",
+        "path": ""
+      },
+      "requires": []
     }
   ]
 }

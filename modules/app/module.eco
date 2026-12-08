@@ -41,8 +41,8 @@
 #[depends: "../work"]
 #[depends: "../realtime"]
 #[depends: "../files"]
-#[requires: "echopack/container" { version: "^0.1.0", source: git "https://github.com/echopack/container" }]
-#[requires: "echolang/libjson" { version: "^0.3.0", source: git "https://github.com/echolang/libjson" }]
+#[requires: "echopack/container" { version: "^0.1.0" }]
+#[requires: "echolang/libjson" { version: "^0.3.0" }]
 
 #[sources: "src/*.eco"]
 

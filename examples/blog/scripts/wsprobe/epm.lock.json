@@ -1,15 +1,21 @@
 {
-  "lockVersion": 2,
+  "lockVersion": 3,
   "packages": [
     {
       "name": "echolang/libtcp",
       "version": "0.2.3",
       "source": {
-        "kind": "git",
-        "url": "https://github.com/echolang/libtcp"
+        "kind": "repository",
+        "name": "pack",
+        "url": "https://pack.echoc.dev"
       },
       "rev": "f8449f7048514fc6cd1287db1353b3437e6f62b2",
       "sha256": "6ce318e853ee8fd05d36820383e6f737ccb07adba0ae6f1c35d7c0b15140e558",
+      "dist": {
+        "url": "https://pack.echoc.dev/dl/echolang/libtcp/0.2.3",
+        "sha256": "25f6092e831c0e3d953c73d6df41d864c019d13949e0e75f4f7965d5b7e306a2",
+        "path": ""
+      },
       "requires": []
     }
   ]
