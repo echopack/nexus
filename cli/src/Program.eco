@@ -253,9 +253,9 @@ public struct Program
         }
         string $file = decl::text($d, 'file');
         if (!$this->usesOf->has($file)) {
-            std::fs::path $at = $this->root / $file;
-            if ($file->starts('/')) {
-                $at = $file;
+            std::fs::path $at = $file;
+            if (!$at->is_absolute()) {
+                $at = $this->root / $file;
             }
             $this->usesOf[$file] = defaults::uses(std::fs::readfile($at)->or(''));
         }

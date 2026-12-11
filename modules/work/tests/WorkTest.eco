@@ -192,6 +192,8 @@ test schedules_find_due_and_next_slots
 internal function zurich() : calendar::Zone
 {
     calendar::Zone $z = guard calendar::Zone::named('Europe/Zurich') else {
+        // Windows has no zoneinfo unless TZDIR names one
+        ecotest::skip('no zone file for Europe/Zurich');
         die('no zone file for Europe/Zurich');
     };
     return $z;

@@ -791,7 +791,11 @@ test a_source_under_a_nested_vendor_directory_makes_the_stamp_stale
 
 test a_failed_pass_says_which_one
 {
+    #[if: family == windows]
+    std::process::output $ran = expect(std::process::command('cmd', ['/c', 'exit 0'])->output())->ok();
+    #[else]
     std::process::output $ran = expect(std::process::command('true', array<string>())->output())->ok();
+    #[end]
     nexusgen::Failure $empty = .tool('echoc build -p tools', $ran->status, '');
     expect(str::from($empty))->has('echoc build -p tools printed nothing nexus gen could read, and nothing on stderr');
     nexusgen::Failure $said = .tool('echoc build -p decls', $ran->status, 'boom');

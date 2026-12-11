@@ -27,17 +27,17 @@
     },
     {
       "name": "echolang/libjson",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "source": {
         "kind": "repository",
         "name": "pack",
         "url": "https://pack.echoc.dev"
       },
-      "rev": "5d646d796c5ba5c60670231d80ec0f151a7598c6",
-      "sha256": "91bdc6d0a553efc11e46ff1dee29916367679ebb5f3d425b7e317ccf7407ff31",
+      "rev": "37a580d3d3559c31708884388f3121d9c74ce570",
+      "sha256": "7f411e3df7732d94400d2fcecd0a97ae7c34ae6e95e6c62e6454a8bb27ffe8f8",
       "dist": {
-        "url": "https://pack.echoc.dev/dl/echolang/libjson/0.3.0",
-        "sha256": "5b09e6f567c0060cad9bc105dc5f3504f46da6245d0275b6bfefa946f80240df",
+        "url": "https://pack.echoc.dev/dl/echolang/libjson/0.3.1",
+        "sha256": "5fff1125b4b927bb62faf76d081bb02dcf8cc5da8ff4feacb6a91e0b5c600626",
         "path": ""
       },
       "requires": []
@@ -229,17 +229,17 @@
     },
     {
       "name": "echopack/rest",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": {
         "kind": "repository",
         "name": "pack",
         "url": "https://pack.echoc.dev"
       },
-      "rev": "68d664cdc7f8aaf50de23af41995e4466f5b5435",
-      "sha256": "0d38a04c075c8bc77604825ba5f6b9f0dd39bd354ea1a2c0f0899eb1e0c3f31a",
+      "rev": "467428c86d30eed15a13178254e95a77163ddd5c",
+      "sha256": "5a74cad5ff4016f927859ee40f2e9563553948fa1214d4cb01e5b9fdf90d2a20",
       "dist": {
-        "url": "https://pack.echoc.dev/dl/echopack/rest/0.2.2",
-        "sha256": "baf114529aeb71b3335f9cc8f6b067aa6c8eb05a1caac3f939ba79d253a66ced",
+        "url": "https://pack.echoc.dev/dl/echopack/rest/0.2.3",
+        "sha256": "ade74e0ceca26f437af53722dee1aeaf9611601487d4384505cf3185a55f62b9",
         "path": ""
       },
       "requires": [
@@ -250,17 +250,17 @@
     },
     {
       "name": "echolang/libhttp",
-      "version": "0.2.11",
+      "version": "0.3.0",
       "source": {
         "kind": "repository",
         "name": "pack",
         "url": "https://pack.echoc.dev"
       },
-      "rev": "382feefc608d44a51b6fbee5c9560f86b64c9385",
-      "sha256": "55ae981ca262ea2cf8eeebe437907af386e35bdaba82e15c4f6518f7556fb932",
+      "rev": "34822987b1e8282eb0442d3f15c7eb123d608206",
+      "sha256": "5df04fe76e70e75748f8551f2296d8ea8a056a197ff8d1b44681d7ff50755876",
       "dist": {
-        "url": "https://pack.echoc.dev/dl/echolang/libhttp/0.2.11",
-        "sha256": "b4994d7369908f946ae7daf6a013abef197a1b25b314ffeed2f4f2fe7bf16e4c",
+        "url": "https://pack.echoc.dev/dl/echolang/libhttp/0.3.0",
+        "sha256": "c683ece94d289222d29996be92afde8ed7127a2e11dbddab76a119b03743c47e",
         "path": ""
       },
       "requires": []

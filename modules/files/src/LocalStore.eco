@@ -25,7 +25,7 @@ public class LocalStore : Store
     public constructor(const string& $root)
     {
         string $clean = $root;
-        while ($clean->size() > 1 && $clean->ends('/')) {
+        while ($clean->size() > 1 && ($clean->ends('/') || $clean->ends(std::fs::DS))) {
             $clean = string::from($clean->sub(0, $clean->size() - 1));
         }
         $this->root = $clean;

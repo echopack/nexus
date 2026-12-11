@@ -4,7 +4,8 @@ namespace nexus::files;
  * What a file key may be: `/`-separated segments under the disk's root, like
  * `posts/5/cover-1a2b.png`. Never absolute, never `.` or `..`, no backslash, no control character,
  * at most 1024 bytes; so a key can name nothing outside its disk, on any store. The first segment
- * is never `.nexus-staging`, where a directory disk stages its writes.
+ * is never `.nexus-staging`, where a directory disk stages its writes. On Windows a segment is also
+ * a name NTFS keeps as it is: no colon, no trailing dot or space, no device name like `nul`.
  */
 public struct Keys
 {
@@ -23,12 +24,48 @@ public struct Keys
             if ($segment->empty() || $segment == '.' || $segment == '..') {
                 return .error(.invalid($key));
             }
+            #[if: family == windows]
+            if (!Keys::windowsName($segment)) {
+                return .error(.invalid($key));
+            }
+            #[end]
         }
         string $staging = STAGING;
-        if ($key == $staging || $key->starts("{$staging}/")) {
+        #[if: family == windows]
+        // NTFS does not tell `.NEXUS-STAGING` from `.nexus-staging`
+        string $asked = str::lower($key);
+        #[else]
+        string $asked = $key;
+        #[end]
+        if ($asked == $staging || $asked->starts("{$staging}/")) {
             return .error(.invalid($key));
         }
         return .ok;
+    }
+
+    /**
+     * Whether Windows keeps `$segment` as the file it names: no colon (a drive or an alternate data
+     * stream), no trailing dot or space (dropped, so `a.txt.` is `a.txt`), and no device name
+     * (`con`, `nul`, `com1.txt`), which opens the device instead of a file.
+     */
+    internal static function windowsName(const string& $segment) : bool
+    {
+        if ($segment->find(':') < $segment->size() || $segment->ends('.') || $segment->ends(' ')) {
+            return false;
+        }
+        string $stem = str::lower($segment);
+        usize $dot = $stem->find('.');
+        if ($dot < $stem->size()) {
+            $stem = string::from($stem->sub(0, $dot));
+        }
+        if ($stem == 'con' || $stem == 'prn' || $stem == 'aux' || $stem == 'nul') {
+            return false;
+        }
+        if ($stem->size() == 4 && ($stem->starts('com') || $stem->starts('lpt'))) {
+            uint8 $d = $stem->byte(3);
+            return $d < 49 || $d > 57;
+        }
+        return true;
     }
 
     /**

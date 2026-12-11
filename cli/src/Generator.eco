@@ -96,7 +96,7 @@ public struct Generator
         }
         $text = try $this->render(false);
         std::fs::mkdir('.nexus');
-        if (std::fs::readfile($this->target)->or('') != $text) {
+        if (Generator::onDisk($this->target) != $text) {
             try Generator::put($this->target, $text);
             $this->say("wrote      {$this->target}");
         } else {
@@ -113,11 +113,20 @@ public struct Generator
     public function check() : status<Failure>
     {
         $text = try $this->render(true);
-        if (std::fs::readfile($this->target)->or('') != $text) {
+        if (Generator::onDisk($this->target) != $text) {
             return .error(.stale($this->target));
         }
         $this->say("current    {$this->target}");
         return .ok;
+    }
+
+    /**
+     * A generated file as it is on disk, with CRLF read as LF: a Windows checkout with autocrlf
+     * holds the same text.
+     */
+    internal static function onDisk(const std::fs::path& $file) : string
+    {
+        return str::replace(std::fs::readfile($file)->or(''), "\r\n", "\n");
     }
 
     /**
