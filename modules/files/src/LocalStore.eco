@@ -44,6 +44,16 @@ public class LocalStore : Store
         guard std::fs::writefile($staged, $bytes) else ($e) {
             return .error(LocalStore::fail($e, $key));
         };
+        #[if: family == windows]
+        usize $tries = 0;
+        while ($tries < 8 && !LocalStore::distinct($staged, $target)) {
+            std::thread::sleep(4);
+            guard std::fs::writefile($staged, $bytes) else ($e) {
+                return .error(LocalStore::fail($e, $key));
+            };
+            $tries++;
+        }
+        #[end]
         return $this->place($staged, $target, $key);
     }
 
@@ -55,7 +65,31 @@ public class LocalStore : Store
         guard std::fs::copy($path, $staged) else ($e) {
             return .error(.io("{$path}: {$e}"));
         };
+        #[if: family == windows]
+        usize $tries = 0;
+        while ($tries < 8 && !LocalStore::distinct($staged, $target)) {
+            std::thread::sleep(4);
+            guard std::fs::copy($path, $staged) else ($e) {
+                return .error(.io("{$path}: {$e}"));
+            };
+            $tries++;
+        }
+        #[end]
         return $this->place($staged, $target, $key);
+    }
+
+    // whether the staged file's etag would differ from the file it replaces. Windows stamps a write
+    // with the clock's tick, about 15.6 ms, so a key written twice inside one tick of the same size
+    // would keep its etag
+    private static function distinct(const string& $staged, const string& $target) : bool
+    {
+        std::fs::fileinfo $old = guard std::fs::info($target) else {
+            return true;
+        };
+        std::fs::fileinfo $new = guard std::fs::info($staged) else {
+            return true;
+        };
+        return $new->size != $old->size || $new->modified->unix_nanos() != $old->modified->unix_nanos();
     }
 
     public function get(const string& $key) : result<string, FilesError>
