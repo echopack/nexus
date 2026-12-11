@@ -95,8 +95,13 @@ test a_file_body_goes_out_from_the_file
     expect($r->headers->all('Content-Range'))->size(1);
     expect($r->headers->get('Content-Range'))->some('bytes 2-5/10');
 
-    // gone since it was looked at: what libhttp answers stands, with nexus's own headers
+    // gone since it was looked at: what libhttp answers stands, with nexus's own headers. Windows
+    // keeps a file that is still open, so there the path is one never written
+    #[if: family == windows]
+    $path = $tmp->file('gone.txt');
+    #[else]
     expect(std::fs::remove($path)->has_value())->yes(says: 'removed the fixture');
+    #[end]
     $answer = $d->respond($req, file: $path);
     $answer->header('X-Request-Id', 'r-1');
     $answer->header('Access-Control-Allow-Origin', 'https://app.example');

@@ -2,7 +2,11 @@ namespace nexus::trace;
 
 use std::thread;
 
-#[if: family != windows]
+#[if: family == windows]
+internal extern {
+    function GetCurrentThreadId as tracedThread() : uint32;
+}
+#[else]
 internal extern {
     function pthread_self as tracedThread() : usize;
 }
@@ -83,15 +87,17 @@ public class Traces
         return null;
     }
 
-    // the current thread's shard. A thread id is a page-aligned address whose threads sit a stack
-    // apart, so the low bits are the same for all of them: fold the page number's bits instead
+    // the current thread's shard. A pthread id is a page-aligned address whose threads sit a stack
+    // apart, so the low bits are the same for all of them: fold the page number's bits instead. A
+    // Windows thread id is a small multiple of four
     private static function shard() : usize
     {
-        #[if: family != windows]
+        #[if: family == windows]
+        usize $t = tracedThread() as usize;
+        return ($t >> 2) % Traces::SHARDS;
+        #[else]
         usize $t = tracedThread();
         return (($t >> 12) ^ ($t >> 18) ^ ($t >> 24)) % Traces::SHARDS;
-        #[else]
-        return 0;
         #[end]
     }
 }

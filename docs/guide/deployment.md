@@ -158,6 +158,8 @@ KillSignal=SIGTERM
 TimeoutStopSec=70
 ```
 
+On Windows there is no `SIGTERM`. Ctrl-C and Ctrl-Break in the console stop `serve` and `work` the same way. A service wrapper (NSSM, WinSW) should send one of those and wait out the same timeout, not terminate the process.
+
 So, what if the process is killed outright, by a crash or `kill -9`? Tasks on a distributed queue are stored in the database, so they survive: once their lease passes, another worker claims them and runs them again. Tasks on an async queue live in memory only and are lost. [Tasks and queues](./tasks.md) explains which to choose.
 
 ## Splitting web and work

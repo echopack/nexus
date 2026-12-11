@@ -25,7 +25,7 @@ public class LocalStore : Store
     public constructor(const string& $root)
     {
         string $clean = $root;
-        while ($clean->size() > 1 && $clean->ends('/')) {
+        while ($clean->size() > 1 && ($clean->ends('/') || $clean->ends(std::fs::DS))) {
             $clean = string::from($clean->sub(0, $clean->size() - 1));
         }
         $this->root = $clean;
@@ -44,6 +44,16 @@ public class LocalStore : Store
         guard std::fs::writefile($staged, $bytes) else ($e) {
             return .error(LocalStore::fail($e, $key));
         };
+        #[if: family == windows]
+        usize $tries = 0;
+        while ($tries < 8 && !LocalStore::distinct($staged, $target)) {
+            std::thread::sleep(4);
+            guard std::fs::writefile($staged, $bytes) else ($e) {
+                return .error(LocalStore::fail($e, $key));
+            };
+            $tries++;
+        }
+        #[end]
         return $this->place($staged, $target, $key);
     }
 
@@ -55,7 +65,31 @@ public class LocalStore : Store
         guard std::fs::copy($path, $staged) else ($e) {
             return .error(.io("{$path}: {$e}"));
         };
+        #[if: family == windows]
+        usize $tries = 0;
+        while ($tries < 8 && !LocalStore::distinct($staged, $target)) {
+            std::thread::sleep(4);
+            guard std::fs::copy($path, $staged) else ($e) {
+                return .error(.io("{$path}: {$e}"));
+            };
+            $tries++;
+        }
+        #[end]
         return $this->place($staged, $target, $key);
+    }
+
+    // whether the staged file's etag would differ from the file it replaces. Windows stamps a write
+    // with the clock's tick, about 15.6 ms, so a key written twice inside one tick of the same size
+    // would keep its etag
+    private static function distinct(const string& $staged, const string& $target) : bool
+    {
+        std::fs::fileinfo $old = guard std::fs::info($target) else {
+            return true;
+        };
+        std::fs::fileinfo $new = guard std::fs::info($staged) else {
+            return true;
+        };
+        return $new->size != $old->size || $new->modified->unix_nanos() != $old->modified->unix_nanos();
     }
 
     public function get(const string& $key) : result<string, FilesError>
@@ -164,7 +198,7 @@ public class LocalStore : Store
     {
         try $this->regular($from);
         try $this->parents($to);
-        guard std::fs::rename($this->path($from), $this->path($to)) else ($e) {
+        guard LocalStore::renameOver($this->path($from), $this->path($to)) else ($e) {
             return .error(LocalStore::fail($e, $from));
         };
         return .ok;
@@ -253,11 +287,23 @@ public class LocalStore : Store
 
     private const function place(const string& $staged, const string& $target, const string& $key) : status<FilesError>
     {
-        guard std::fs::rename($staged, $target) else ($e) {
+        guard LocalStore::renameOver($staged, $target) else ($e) {
             std::fs::remove($staged);
             return .error(LocalStore::fail($e, $key));
         };
         return .ok;
+    }
+
+    // a rename that replaces `$to`. Windows refuses to rename over a file that is there, so it
+    // goes first: a reader may then find no file for a moment
+    private static function renameOver(const string& $from, const string& $to) : result<bool, std::io::ioerror>
+    {
+        #[if: family == windows]
+        if (std::fs::exists($to)->or(false)) {
+            try std::fs::remove($to);
+        }
+        #[end]
+        return std::fs::rename($from, $to);
     }
 
     private const function walk(const string& $dir, const string& $prefix, array<Stat>& $out) : status<FilesError>

@@ -12,7 +12,7 @@
 #[epm::description: "HTTP/1.1 transport for nexus apps, on libhttp"]
 
 #[depends: "../.."]
-#[requires: "echolang/libhttp" { version: "^0.2.11" }]
+#[requires: "echolang/libhttp" { version: "^0.3.0" }]
 #[requires: "echopack/container" { version: "^0.1.0" }]
 #[requires: "echolang/libjson" { version: "^0.3.0" }]
 

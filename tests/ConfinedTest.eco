@@ -65,7 +65,9 @@ test real_refuses_a_link_out
 {
     $tmp = TempDir();
     std::fs::path $root = tree($tmp);
-    guard std::fs::symlink(std::fs::path($tmp->file('outside')) / 'secret.txt', $root / 'leak.txt');
+    if (!std::fs::symlink(std::fs::path($tmp->file('outside')) / 'secret.txt', $root / 'leak.txt')->has_value()) {
+        ecotest::skip('this user may not make symlinks');
+    }
     guard std::fs::symlink(std::fs::path($tmp->file('outside')), $root / 'out');
     expect(status(Confined::real($root, 'leak.txt')))->is(403 as int64);
     expect(status(Confined::real($root, 'out/secret.txt')))->is(403 as int64);
@@ -76,7 +78,9 @@ test real_follows_a_link_that_stays_inside
 {
     $tmp = TempDir();
     std::fs::path $root = tree($tmp);
-    guard std::fs::symlink($root / 'a' / 'b.txt', $root / 'alias.txt');
+    if (!std::fs::symlink($root / 'a' / 'b.txt', $root / 'alias.txt')->has_value()) {
+        ecotest::skip('this user may not make symlinks');
+    }
     expect(contents(Confined::real($root, 'alias.txt')))->is('inside');
 }
 
@@ -84,7 +88,9 @@ test linked_sees_a_link_on_the_way
 {
     $tmp = TempDir();
     std::fs::path $root = tree($tmp);
-    guard std::fs::symlink(std::fs::path($tmp->file('outside')), $root / 'out');
+    if (!std::fs::symlink(std::fs::path($tmp->file('outside')), $root / 'out')->has_value()) {
+        ecotest::skip('this user may not make symlinks');
+    }
     expect(Confined::linked($root, 'a/b.txt'))->no();
     expect(Confined::linked($root, 'a/new/deeper.txt'))->no();
     expect(Confined::linked($root, 'out'))->yes();

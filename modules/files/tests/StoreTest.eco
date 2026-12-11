@@ -118,7 +118,9 @@ test a_directory_keeps_files_whole_and_typed_by_their_key
 
     // a link in the directory is no file of the disk
     expect(std::fs::writefile("{$root}/secret.txt", 'secret'))->ok();
-    expect(std::fs::symlink("{$root}/secret.txt", "{$root}/posts/link.txt"))->fine();
+    if (!std::fs::symlink("{$root}/secret.txt", "{$root}/posts/link.txt")->has_value()) {
+        ecotest::skip('this user may not make symlinks');
+    }
     expect(absent($l->stat('posts/link.txt')))->yes(says: 'nothing is kept there');
     expect($l->get('posts/link.txt'))->fails();
 }
@@ -156,7 +158,9 @@ test a_linked_directory_on_the_way_to_a_key_is_never_followed
     expect(std::fs::writefile("{$outside}/secret.txt", 'secret'))->ok();
     $l = LocalStore($root);
     expect($l->check())->fine();
-    expect(std::fs::symlink($outside, "{$root}/posts"))->fine();
+    if (!std::fs::symlink($outside, "{$root}/posts")->has_value()) {
+        ecotest::skip('this user may not make symlinks');
+    }
 
     expect($l->get('posts/secret.txt'))->fails();
     expect($l->read('posts/secret.txt', 0, 3))->fails();

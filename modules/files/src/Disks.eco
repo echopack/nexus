@@ -55,7 +55,8 @@ public struct Disks
 
     /**
      * The directory a `file:` URL names: `file:storage/covers` is relative to where the app runs,
-     * `file:///srv/covers` and `file:/srv/covers` absolute. Null for a host or nothing.
+     * `file:///srv/covers` and `file:/srv/covers` absolute (`file:///C:/covers` on Windows). Null for
+     * a host or nothing.
      */
     public static function directory(const string& $url) : string?
     {
@@ -73,6 +74,12 @@ public struct Disks
         if ($rest->empty() || $rest->find('?') < $rest->size() || $rest->find('#') < $rest->size()) {
             return null;
         }
+        #[if: family == windows]
+        // file:///C:/data names C:/data, not /C:/data
+        if ($rest->size() >= 3 && $rest->starts('/') && $rest->byte(2) == 58) {
+            $rest = string::from($rest->sub(1, $rest->size() - 1));
+        }
+        #[end]
         return $rest;
     }
 

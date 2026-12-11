@@ -12,6 +12,15 @@ nexus is an Echo library, so you need the Echo toolchain: `echoc` 0.15 or newer,
 
 That's all. There is no separate nexus installer: the `nexus` developer tool ships inside the nexus package, and your build runs it for you.
 
+nexus runs wherever Echo does: Linux, macOS and Windows on x86_64. On Windows, three modules need one extra thing. nexus-mail, nexus-connect and nexus-files-s3 talk through libcurl, which links a static curl there. Install it with vcpkg and tell `echoc` where it is:
+
+```bash
+vcpkg install curl:x64-windows-static
+echoc build --link "search:<vcpkg>\installed\x64-windows-static\lib" --link "lib:zs"
+```
+
+`zs` is zlib 1.3.2 and newer; older vcpkg ports call it `zlib`. Named time zones (`Europe/Zurich` in a cron schedule) are read from a zoneinfo directory. Windows has none, so set `TZDIR` to one, or stay with UTC and fixed offsets.
+
 ## The manifest
 
 A nexus app is an ordinary Echo module. Create a directory for it and add a `module.eco`:

@@ -469,6 +469,9 @@ test a_daily_file_turns_once_when_entries_cross_midnight_out_of_order
 
 test a_size_rotation_shifts_nothing_while_the_current_file_is_gone
 {
+    #[if: family == windows]
+    ecotest::skip('Windows cannot remove a file that is open');
+    #[end]
     $dir = TempDir();
     File $f = guard File::open($dir->file('app.log'), .logfmt, .size(100), 3);
     Fields $none = [];
@@ -490,6 +493,9 @@ test a_size_rotation_shifts_nothing_while_the_current_file_is_gone
 
 test a_file_that_cannot_be_reopened_stops_rotating_until_it_can
 {
+    #[if: family == windows]
+    ecotest::skip('Windows has no read-only directory');
+    #[end]
     $dir = TempDir();
     std::fs::path $root = $dir->file('logs');
     guard std::fs::mkdir($root);

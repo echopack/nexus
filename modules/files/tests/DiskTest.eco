@@ -173,7 +173,9 @@ test what_stops_the_boot
     expect(TestApp::attempt($short, ['NEXUS_FILES_KEY' => key32(), 'NEXUS_FILES_ROUTE' => 'files']))->fails();
 
     // a directory that cannot be made fails at boot, not at the first upload
+    #[if: family != windows]
     array<nexus::Extension> $blocked = [nexus::files::Extension(), TApp('file:/dev/null/covers')];
     nexus::BootError $e3 = expect(TestApp::attempt($blocked, ['NEXUS_FILES_KEY' => key32()]))->fails();
     expect(str::join($e3->lines(), '; '))->has('disk covers (file:/dev/null/covers)');
+    #[end]
 }

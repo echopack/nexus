@@ -24,13 +24,21 @@ public struct Confined
         if ($rel->find('\0') < $rel->size()) {
             return .error(.badRequest('a path may not hold a NUL byte'));
         }
+        #[if: family == windows]
+        // a drive (`C:foo`) or an alternate data stream (`a.txt:x`)
+        if ($rel->find(':') < $rel->size()) {
+            return .error(.badRequest('a path may not hold a colon'));
+        }
+        #[end]
         std::fs::path $asked = $rel;
         if ($asked->is_absolute()) {
             return .error(.badRequest('a path is relative to its directory'));
         }
         std::fs::path $clean = $asked->clean();
         string $text = $clean->string();
-        if ($text == '..' || $text->starts('../')) {
+        string $up = '..';
+        $up->append(std::fs::DS);
+        if ($text == '..' || $text->starts('../') || $text->starts($up)) {
             return .error(.badRequest('a path may not leave its directory'));
         }
         return .ok($root / $clean);
@@ -60,8 +68,14 @@ public struct Confined
      */
     public static function under(const std::fs::path& $base, const std::fs::path& $full) : bool
     {
+        #[if: family == windows]
+        // either separator, and NTFS does not tell `C:\Data` from `c:\data`
+        string $b = str::lower(str::replace($base->string(), '\\', '/'));
+        string $f = str::lower(str::replace($full->string(), '\\', '/'));
+        #[else]
         string $b = $base->string();
         string $f = $full->string();
+        #[end]
         if ($f == $b) {
             return true;
         }
@@ -99,11 +113,16 @@ public struct Confined
     }
 
     /**
-     * `$relative` without leading and trailing slashes, as clients send it.
+     * `$relative` without leading and trailing slashes, as clients send it. On Windows a backslash
+     * is a slash too.
      */
     public static function trimmed(const string& $relative) : string
     {
+        #[if: family == windows]
+        string $s = str::replace($relative, '\\', '/');
+        #[else]
         string $s = $relative;
+        #[end]
         while ($s->starts('/')) {
             $s = $s->sub(1, $s->size() - 1);
         }
